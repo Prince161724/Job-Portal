@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mock Interview Module — Complete Explanation</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    line-height: 1.55;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #ffffff;
+  }
+  h1 { font-size: 28px; color: #0b3d91; border-bottom: 3px solid #0b3d91; padding-bottom: 8px; margin-top: 0; }
+  h2 { font-size: 22px; color: #0b3d91; margin-top: 32px; border-left: 5px solid #0b3d91; padding-left: 10px; }
+  h3 { font-size: 17px; color: #1a4ea8; margin-top: 22px; }
+  h4 { font-size: 15px; color: #333; margin-top: 16px; }
+  p, li { font-size: 14px; }
+  code {
+    background: #f3f4f6;
+    color: #b91c1c;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #e0ecff; color: #0b3d91; }
+  .badge {
+    display: inline-block;
+    background: #0b3d91;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-right: 6px;
+  }
+  .note {
+    background: #fff8db;
+    border-left: 4px solid #ecc94b;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .flow {
+    background: #f0f7ff;
+    border-left: 4px solid #0b3d91;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin: 12px 0;
+  }
+  .kbd { font-family: monospace; background: #e2e8f0; border-radius: 3px; padding: 1px 5px; }
+  .toc { background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px 22px; border-radius: 6px; }
+  .toc a { color: #0b3d91; text-decoration: none; }
+  ul.tight li { margin-bottom: 3px; }
+  .center { text-align: center; }
+  .small { font-size: 12px; color: #555; }
+  hr { border: none; border-top: 1px dashed #cbd5e1; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<h1>Mock Interview Module — Complete Project Explanation</h1>
+<p class="small center"><b>Project:</b> Full-Stack Job Portal &nbsp;|&nbsp; <b>Module:</b> Mock Interview / AI Practice with Proctoring &nbsp;|&nbsp; <b>Stack:</b> React + Node.js + Express + MongoDB</p>
+
+<div class="toc">
+  <h3 style="margin-top:0">📑 Contents</h3>
+  <ol class="tight">
+    <li><a href="#intro">What is the Mock Interview Module?</a></li>
+    <li><a href="#why">Why we built it (Problem &amp; Solution)</a></li>
+    <li><a href="#stack">Technology Stack</a></li>
+    <li><a href="#arch">Architecture Overview</a></li>
+    <li><a href="#flow">Complete User Flow (Step-by-Step)</a></li>
+    <li><a href="#frontend">Frontend — Pages &amp; Components</a></li>
+    <li><a href="#backend">Backend — Routes, Controller &amp; Models</a></li>
+    <li><a href="#db">Database Schema (MongoDB)</a></li>
+    <li><a href="#proctor">Proctoring System (Anti-Cheating)</a></li>
+    <li><a href="#scoring">Scoring &amp; Feedback Logic</a></li>
+    <li><a href="#api">API Endpoints Summary Table</a></li>
+    <li><a href="#viva">Possible Viva Questions &amp; Answers</a></li>
+    <li><a href="#summary">One-Line Summary You Can Memorise</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. What is the Mock Interview Module?</h2>
+<p>
+The Mock Interview Module is a feature inside the Job Portal that lets a registered user
+<b>practice job interviews online</b> in a safe, exam-like environment. The user picks a
+topic (JavaScript, React, Node.js, HR, etc.), chooses a difficulty (Easy / Medium / Hard),
+selects how many questions (3 to 20), and the system runs a timed interview session
+during which a <b>proctoring engine</b> watches the candidate using camera, microphone,
+and tab-focus detection to prevent cheating. After submission the user gets a
+<b>score, quality rating, sample answers, and detailed feedback</b>.
+</p>
+
+<h3>Key features in one glance</h3>
+<ul class="tight">
+  <li>📚 Multi-category question bank (JavaScript, React, Node.js, HR, etc.)</li>
+  <li>🎯 Three difficulty levels — Easy, Medium, Hard</li>
+  <li>⏱️ Live countdown timer (default 10 minutes per session)</li>
+  <li>📷 Face detection using <code>face-api.js</code> (warns if face not visible)</li>
+  <li>🎙️ Microphone noise / voice detection using Web Audio API</li>
+  <li>👀 Tab-switch detection using the Page Visibility API</li>
+  <li>⚠️ 3-strike warning system → automatic termination on the 3rd strike</li>
+  <li>📊 Auto-scoring (out of 100) and quality rating (Excellent / Good / Average / Poor)</li>
+  <li>📝 Detailed feedback per question + downloadable text report</li>
+  <li>📈 Per-user progress tracking (total interviews, average score, last attempt)</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="why">2. Why we built it — Problem &amp; Solution</h2>
+
+<h3>Problem</h3>
+<ul class="tight">
+  <li>Freshers feel <b>unprepared</b> when facing real technical / HR interviews.</li>
+  <li>Online practice sites usually <b>do not stop cheating</b> — a candidate can google answers, switch tabs, or get help from someone next to them.</li>
+  <li>There is no place to get a <b>realistic, timed, proctored mock interview</b> integrated with a job portal.</li>
+</ul>
+
+<h3>Solution</h3>
+<p>
+We built an <b>integrated mock-interview engine</b> in the same job portal. It gives a real
+exam feel using webcam + microphone + tab-tracking proctoring, scores the answers automatically,
+and stores the user's progress over time so they can see improvement.
+</p>
+
+<!-- ============================================================ -->
+<h2 id="stack">3. Technology Stack</h2>
+<table>
+  <tr><th>Layer</th><th>Technologies / Libraries</th><th>Purpose</th></tr>
+  <tr><td>Frontend</td><td>React 18, React Router DOM, Axios, Tailwind CSS, SweetAlert2, react-icons</td><td>UI, routing, HTTP calls, modals, icons</td></tr>
+  <tr><td>Proctoring</td><td>face-api.js, Web Audio API (AudioContext + AnalyserNode), Page Visibility API, MediaDevices.getUserMedia</td><td>Detect face, detect noise/voice, detect tab switching, capture camera + mic</td></tr>
+  <tr><td>Backend</td><td>Node.js, Express.js, express-validator</td><td>REST API server &amp; input validation</td></tr>
+  <tr><td>Database</td><td>MongoDB with Mongoose ODM</td><td>Storing questions, sessions, answers, progress</td></tr>
+  <tr><td>Auth</td><td>JWT-based authentication (cookies, <code>withCredentials: true</code>)</td><td>Only logged-in users can start an interview</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="arch">4. Architecture Overview</h2>
+<pre>
+┌─────────────────────────────┐         ┌──────────────────────────────────┐
+│   React Frontend (Client)   │  HTTP   │      Express Backend (Server)    │
+│                             │ ──────► │                                  │
+│  /mock-interview            │         │   /api/v1/interviews/categories  │
+│  /mock-interview/choose/:c  │ ◄────── │   /api/v1/interviews/start       │
+│  /mock-interview/practice/  │  JSON   │   /api/v1/interviews/submit      │
+│  /mock-interview/results/   │         │   /api/v1/interviews/:id/results │
+└──────────┬──────────────────┘         └──────────────┬───────────────────┘
+           │                                           │
+           │ Camera / Mic stream stays on              │ Mongoose models
+           │ in browser (NOT sent to server)           ▼
+           ▼                                ┌──────────────────────────┐
+   face-api.js + Web Audio API              │   MongoDB (Atlas/local)  │
+   detects cheating locally and             │   Collections:           │
+   raises warnings via SweetAlert2          │   - interviewquestions   │
+                                            │   - interviewsessions    │
+                                            │   - useranswers          │
+                                            │   - interviewprogress    │
+                                            └──────────────────────────┘
+</pre>
+<div class="note">
+<b>Important point for the viva:</b> the camera/mic stream is processed <b>only inside the
+browser</b> — we never upload video or audio to the server. This protects the user's privacy
+and keeps server load low. Only the warning <i>count</i> and the user's typed answers reach
+the backend.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="flow">5. Complete User Flow (Step-by-Step)</h2>
+<div class="flow">
+<b>Step 1 — Login</b><br/>
+User logs in with email + password (JWT cookie issued by the auth module).
+</div>
+<div class="flow">
+<b>Step 2 — Open Mock Interview Dashboard</b> &nbsp; <span class="kbd">/mock-interview</span><br/>
+React page <code>InterviewDashboard.jsx</code> calls
+<code>GET /api/v1/interviews/categories</code> and shows category cards
+(JavaScript, React, Node.js, HR, etc.).
+</div>
+<div class="flow">
+<b>Step 3 — Choose Category &amp; Difficulty</b> &nbsp; <span class="kbd">/mock-interview/choose/:category</span><br/>
+<code>ChooseCategory.jsx</code> lets the user pick Easy / Medium / Hard and a slider for
+3–20 questions. On clicking <i>Start Interview</i> it calls
+<code>POST /api/v1/interviews/start</code>.
+</div>
+<div class="flow">
+<b>Step 4 — Server creates session</b><br/>
+<code>InterviewController.startInterview</code> first looks for matching questions in MongoDB.
+If none exist it falls back to a built-in <code>QUESTION_BANK</code> object, saves those into
+the DB, then creates a new <code>InterviewSession</code> document with status <code>InProgress</code>
+and returns the <code>sessionId</code> + the questions.
+</div>
+<div class="flow">
+<b>Step 5 — Practice Page Loads &amp; Proctoring Starts</b> &nbsp; <span class="kbd">/mock-interview/practice/:sessionId</span><br/>
+<code>PracticeInterview.jsx</code> mounts and runs <code>startProctoring()</code>:
+<ol class="tight">
+  <li>Loads face-api.js TinyFaceDetector + 68-Landmark models from CDN.</li>
+  <li>Asks for camera+mic via <code>navigator.mediaDevices.getUserMedia</code>.</li>
+  <li>Starts a face-detection interval every 3 seconds.</li>
+  <li>Starts a Web Audio AnalyserNode that samples microphone RMS every 100 ms.</li>
+  <li>Starts a Tab-Visibility listener.</li>
+  <li>A 10-minute countdown timer begins.</li>
+</ol>
+</div>
+<div class="flow">
+<b>Step 6 — User Answers Each Question</b><br/>
+The user types into <code>AnswerInput.jsx</code> (textarea, ≥50 chars recommended).
+Navigation buttons let them move Previous/Next. While typing, the proctor keeps watching.
+On any suspicious event a SweetAlert popup appears: "Warning 1 of 3", etc.
+</div>
+<div class="flow">
+<b>Step 7 — Submit (or auto-submit on timer expiry)</b><br/>
+<code>handleSubmit()</code> calls <code>POST /api/v1/interviews/submit</code> with
+<code>sessionId</code> and an array of <code>{questionId, userAnswer, timeSpent}</code>.
+</div>
+<div class="flow">
+<b>Step 8 — Server scores answers</b><br/>
+<code>submitAnswers</code> loops through every answer, gives a 0–20 score based on length,
+saves a <code>UserAnswer</code> document for each, updates the session to status
+<code>Completed</code> with the final % score, and updates <code>InterviewProgress</code>
+(running average across all interviews).
+</div>
+<div class="flow">
+<b>Step 9 — Results Page</b> &nbsp; <span class="kbd">/mock-interview/results/:sessionId</span><br/>
+<code>InterviewResults.jsx</code> calls <code>GET /api/v1/interviews/:sessionId/results</code>
+and shows: circular score widget, performance label, per-question
+<code>FeedbackCard</code>s with the user's answer + sample answer + feedback, and a
+"Download Report" button which saves a <code>.txt</code> file.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="frontend">6. Frontend — Pages &amp; Components</h2>
+
+<h3>6.1 Pages (in <code>src/pages/MockInterview/</code>)</h3>
+<table>
+  <tr><th>File</th><th>Route</th><th>Responsibility</th></tr>
+  <tr>
+    <td><code>InterviewDashboard.jsx</code></td>
+    <td><code>/mock-interview</code></td>
+    <td>Landing page. Fetches categories from API, shows cards, "How it Works", and Tips.</td>
+  </tr>
+  <tr>
+    <td><code>ChooseCategory.jsx</code></td>
+    <td><code>/mock-interview/choose/:category</code></td>
+    <td>Lets user pick Easy/Medium/Hard and number of questions (3–20). Calls <code>/start</code>.</td>
+  </tr>
+  <tr>
+    <td><code>PracticeInterview.jsx</code></td>
+    <td><code>/mock-interview/practice/:sessionId</code></td>
+    <td>The actual exam screen — questions, answer textbox, timer, floating proctoring video, warnings.</td>
+  </tr>
+  <tr>
+    <td><code>InterviewResults.jsx</code></td>
+    <td><code>/mock-interview/results/:sessionId</code></td>
+    <td>Final score circle, sample answers, feedback per question, download report.</td>
+  </tr>
+</table>
+
+<h3>6.2 Reusable Components (in <code>src/components/MockInterview/</code>)</h3>
+<table>
+  <tr><th>Component</th><th>Job</th></tr>
+  <tr><td><code>CategoryCard.jsx</code></td><td>Pretty gradient card for one category — icon, name, question count, click-to-open.</td></tr>
+  <tr><td><code>Timer.jsx</code></td><td>Counts down from <i>duration</i> seconds and calls <code>onTimeUp</code> at zero. Has a progress bar.</td></tr>
+  <tr><td><code>QuestionCard.jsx</code></td><td>Shows the current question, its number ("3 of 5") and a coloured difficulty badge.</td></tr>
+  <tr><td><code>AnswerInput.jsx</code></td><td>Textarea + live character counter; warns if under 50 characters.</td></tr>
+  <tr><td><code>ScoreDisplay.jsx</code></td><td>Big circular SVG showing the final % score, performance label, total questions answered.</td></tr>
+  <tr><td><code>FeedbackCard.jsx</code></td><td>For each question: question, your answer, sample answer, feedback, score/20.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="backend">7. Backend — Routes, Controller &amp; Models</h2>
+
+<h3>7.1 Router — <code>Router/InterviewRouter.js</code></h3>
+<p>Registers seven endpoints under prefix <code>/api/v1/interviews</code>. Three are public,
+the rest require <code>authenticateUser</code> middleware (JWT check). Validation is done
+through <code>express-validator</code> rules in <code>Validation/InterviewDataRules.js</code>.</p>
+
+<pre>
+router.get  ("/api/v1/interviews/categories",          getCategories);          // public
+router.get  ("/api/v1/interviews/questions",           getQuestionsByCategory); // public
+router.post ("/api/v1/interviews/start",               authenticateUser, ..., startInterview);
+router.get  ("/api/v1/interviews/:sessionId/questions",authenticateUser, getQuestions);
+router.post ("/api/v1/interviews/submit",              authenticateUser, ..., submitAnswers);
+router.get  ("/api/v1/interviews/:sessionId/results",  authenticateUser, getResults);
+router.get  ("/api/v1/interviews/progress",            authenticateUser, getUserProgress);
+router.post ("/api/v1/interviews/questions/add",       authenticateUser, ..., addQuestion);
+</pre>
+
+<h3>7.2 Controller — <code>Controller/InterviewController.js</code></h3>
+<table>
+  <tr><th>Function</th><th>What it does</th></tr>
+  <tr><td><code>getCategories</code></td><td>Returns the static list of available categories with their question counts and target job roles.</td></tr>
+  <tr><td><code>startInterview</code></td><td>Looks for questions in DB; if none, picks shuffled questions from the in-memory <code>QUESTION_BANK</code>, saves them, and creates a new <code>InterviewSession</code> with status <code>InProgress</code>.</td></tr>
+  <tr><td><code>getQuestions</code></td><td>Loads a session by ID and returns its populated questions (without the sample answer).</td></tr>
+  <tr><td><code>submitAnswers</code></td><td>Loops over every submitted answer, scores it (length-based), creates a <code>UserAnswer</code> doc per question, marks the session <code>Completed</code>, and updates <code>InterviewProgress</code>.</td></tr>
+  <tr><td><code>getResults</code></td><td>Returns the session info plus all <code>UserAnswer</code> documents joined with the question text + sample answer.</td></tr>
+  <tr><td><code>getUserProgress</code></td><td>Returns the user's lifetime stats — total interviews taken, overall average score, last 5 sessions.</td></tr>
+  <tr><td><code>addQuestion</code></td><td>Admin-only: insert a new question into the bank.</td></tr>
+</table>
+
+<h3>7.3 Built-in Question Bank (Fallback)</h3>
+<p>
+Inside the controller there is a JS object called <code>QUESTION_BANK</code> with categories
+(<i>default, JavaScript, React, Node.js, …</i>) and inside each, three difficulty arrays.
+If the database has no question for a chosen category+difficulty, the server pulls from this
+in-memory bank, <b>saves them into the DB on the fly</b>, and then proceeds. This guarantees
+the feature works even on a freshly seeded database.
+</p>
+
+<!-- ============================================================ -->
+<h2 id="db">8. Database Schema (MongoDB / Mongoose)</h2>
+
+<h3>8.1 InterviewQuestion</h3>
+<pre>
+{
+  category   : String  // e.g. "JavaScript"
+  jobRole    : String  // e.g. "Frontend Developer"
+  difficulty : "Easy" | "Medium" | "Hard"
+  question   : String  // the question text
+  sampleAnswer : String
+  tips       : [String]
+  keyPoints  : [String]
+  estimatedTime : Number  // seconds, default 120
+  timestamps
+}
+</pre>
+
+<h3>8.2 InterviewSession</h3>
+<pre>
+{
+  userId        : ObjectId(User)
+  category      : String
+  jobRole       : String
+  difficulty    : "Easy" | "Medium" | "Hard"
+  totalQuestions: Number  (default 5)
+  duration      : Number  (default 600 sec = 10 min)
+  status        : "InProgress" | "Completed" | "Abandoned"
+  startedAt     : Date
+  completedAt   : Date
+  score         : Number  (0–100)
+  answerQuality : "Excellent" | "Good" | "Average" | "Poor"
+  questions     : [ObjectId(InterviewQuestion)]
+  timestamps
+}
+</pre>
+
+<h3>8.3 UserAnswer</h3>
+<pre>
+{
+  sessionId     : ObjectId(InterviewSession)
+  userId        : ObjectId(User)
+  questionId    : ObjectId(InterviewQuestion)
+  userAnswer    : String           // typed by candidate
+  answerQuality : "Excellent" | "Good" | "Average" | "Poor"
+  score         : Number  (0–20)
+  timeSpent     : Number  (seconds)
+  feedback      : String
+  strengths     : [String]
+  improvements  : [String]
+  timestamps
+}
+</pre>
+
+<h3>8.4 InterviewProgress</h3>
+<pre>
+{
+  userId               : ObjectId(User)  // unique
+  totalInterviews      : Number
+  totalQuestions       : Number
+  totalCorrectAnswers  : Number
+  categoryProgress     : [{ category, attempts, bestScore, averageScore }]
+  overallAverageScore  : Number
+  strengths            : [String]
+  areasToImprove       : [String]
+  firstAttempted       : Date
+  lastAttempted        : Date
+  timestamps
+}
+</pre>
+
+<!-- ============================================================ -->
+<h2 id="proctor">9. Proctoring System (Anti-Cheating) — the most important part</h2>
+<p>
+All proctoring lives inside <code>PracticeInterview.jsx</code> in the
+<code>startProctoring()</code> function. There are three independent watchers, and a shared
+<code>triggerWarning()</code> function that increments a counter and ends the test on the 3rd strike.
+</p>
+
+<h3>9.1 Tab-Switching Detection — Page Visibility API</h3>
+<pre>
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) triggerWarning("Do not switch tabs!");
+});
+</pre>
+<p>If the user opens a new tab, minimises the window, or alt-tabs to another app, the
+browser fires <code>visibilitychange</code>. We catch it and record a strike.</p>
+
+<h3>9.2 Face Detection — face-api.js</h3>
+<pre>
+await Promise.all([
+  faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/.../weights'),
+  faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/.../weights')
+]);
+
+setInterval(async () =&gt; {
+  const detection = await faceapi.detectSingleFace(
+    videoRef.current,
+    new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.5 })
+  );
+  if (!detection) triggerWarning("Face not clearly visible or looking away.");
+}, 3000);
+</pre>
+<ul class="tight">
+  <li><b>TinyFaceDetector</b> = lightweight CNN that runs in the browser at ~30 FPS.</li>
+  <li>We sample every 3 seconds (saves CPU).</li>
+  <li>If <code>detectSingleFace</code> returns <code>null</code> → no face is in front of the camera → strike.</li>
+</ul>
+
+<h3>9.3 Voice / Noise Detection — Web Audio API</h3>
+<pre>
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: true,
+  audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+});
+
+const ctx = new AudioContext();
+await ctx.resume();                                  // Chrome can leave it suspended
+const analyser = ctx.createAnalyser();
+ctx.createMediaStreamSource(stream).connect(analyser);
+analyser.fftSize = 2048;
+
+const buf = new Uint8Array(analyser.fftSize);
+setInterval(() =&gt; {
+  analyser.getByteTimeDomainData(buf);
+  // RMS amplitude around the 128 silence midpoint
+  let sumSq = 0;
+  for (const v of buf) sumSq += (v-128) * (v-128);
+  const rms = Math.sqrt(sumSq / buf.length);
+  // rolling 2-sec window; if &gt;25% of samples are loud =&gt; warn
+}, 100);
+</pre>
+<p><b>Why we disable noiseSuppression / echoCancellation / autoGainControl:</b>
+By default, the browser cleans up the audio so background voices and ambient sound
+disappear — exactly opposite of what we need to catch cheating. We turn that off so
+voices from outside the room remain in the signal and can be detected.</p>
+<p><b>Why RMS on time-domain instead of frequency average:</b>
+RMS measures actual amplitude (loudness) of the waveform, which is the right way to detect
+voice. The earlier frequency-bin average diluted speech energy across all bins and missed
+real talking.</p>
+
+<h3>9.4 Three-Strike System</h3>
+<pre>
+const triggerWarning = (reason) =&gt; {
+  setWarnings(prev =&gt; {
+    const n = prev + 1;
+    if (n &gt;= 3) {
+      Swal.fire("Interview Terminated", "Maximum cheating warnings exceeded.", "error")
+          .then(() =&gt; navigate("/mock-interview"));
+    } else {
+      Swal.fire("Suspicious Activity!", `${reason} (Warning ${n} of 3)`, "warning");
+    }
+    return n;
+  });
+};
+</pre>
+<ul class="tight">
+  <li><b>Strike 1 / Strike 2:</b> orange warning popup with the reason.</li>
+  <li><b>Strike 3:</b> red error popup → user is auto-redirected to the dashboard. The session stays <code>InProgress</code> in DB.</li>
+</ul>
+
+<h3>9.5 Cleanup on Unmount</h3>
+<p>
+<code>stopProctoring()</code> stops every camera/mic track, closes the AudioContext,
+clears both intervals (face-detection + audio-sampling), and removes the visibility listener.
+This avoids leaks if the user navigates away.
+</p>
+
+<!-- ============================================================ -->
+<h2 id="scoring">10. Scoring &amp; Feedback Logic</h2>
+<p>
+We use a <b>simple, deterministic, length-based heuristic</b> on the server (no AI).
+Each answer is scored out of 20, and the final % is the sum divided by the maximum possible
+multiplied by 100.
+</p>
+<table>
+  <tr><th>Answer length (characters)</th><th>Score / 20</th><th>Quality</th></tr>
+  <tr><td>&gt; 200</td><td>18</td><td>Excellent</td></tr>
+  <tr><td>101 – 200</td><td>15</td><td>Good</td></tr>
+  <tr><td>51 – 100</td><td>12</td><td>Average</td></tr>
+  <tr><td>≤ 50</td><td>8</td><td>Poor</td></tr>
+</table>
+<pre>
+finalScore = Math.round( (totalScore / (answers.length * 20)) * 100 );
+</pre>
+<p><b>Session quality</b> is then mapped from the % score:</p>
+<table>
+  <tr><th>Final score (%)</th><th>Quality label</th></tr>
+  <tr><td>≥ 80</td><td>Excellent</td></tr>
+  <tr><td>60 – 79</td><td>Good</td></tr>
+  <tr><td>40 – 59</td><td>Average</td></tr>
+  <tr><td>&lt; 40</td><td>Poor</td></tr>
+</table>
+<p><b>Feedback string</b> per question is generated by combining the quality with the first tip
+of the related question:</p>
+<pre>
+`Your answer shows ${quality.toLowerCase()} understanding. ${question.tips[0] || "Keep practicing!"}`
+</pre>
+
+<!-- ============================================================ -->
+<h2 id="api">11. API Endpoints — Quick Reference</h2>
+<table>
+  <tr><th>Method</th><th>URL</th><th>Auth?</th><th>Purpose</th></tr>
+  <tr><td>GET</td><td>/api/v1/interviews/categories</td><td>No</td><td>List all interview categories</td></tr>
+  <tr><td>GET</td><td>/api/v1/interviews/questions?category=…&amp;difficulty=…</td><td>No</td><td>List questions matching filter</td></tr>
+  <tr><td>POST</td><td>/api/v1/interviews/start</td><td>Yes</td><td>Start a new interview session, return questions + sessionId</td></tr>
+  <tr><td>GET</td><td>/api/v1/interviews/:sessionId/questions</td><td>Yes</td><td>Re-fetch questions of an existing session</td></tr>
+  <tr><td>POST</td><td>/api/v1/interviews/submit</td><td>Yes</td><td>Submit user answers; score &amp; persist</td></tr>
+  <tr><td>GET</td><td>/api/v1/interviews/:sessionId/results</td><td>Yes</td><td>Get score + per-question feedback</td></tr>
+  <tr><td>GET</td><td>/api/v1/interviews/progress</td><td>Yes</td><td>User's lifetime mock-interview stats</td></tr>
+  <tr><td>POST</td><td>/api/v1/interviews/questions/add</td><td>Yes (admin)</td><td>Insert a new question into the bank</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="viva">12. Possible Viva Questions &amp; Sample Answers</h2>
+
+<h4>Q1. Why did you build this Mock Interview module?</h4>
+<p>
+Job seekers, especially freshers, are unprepared for live interviews. Existing practice
+sites cannot detect cheating. Inside our job portal we wanted a feature that simulates a
+real interview with a webcam-based proctoring system, so candidates get genuine practice
+before applying for real jobs listed on the same portal.
+</p>
+
+<h4>Q2. Which technologies did you use and why?</h4>
+<p>
+React (component-based UI, fast SPA navigation), Node.js + Express (lightweight REST API),
+MongoDB + Mongoose (flexible document schema for questions and sessions), face-api.js
+(open-source TensorFlow.js face detection that runs in the browser without a server),
+the Web Audio API (for noise/voice detection), and SweetAlert2 (clean modal warnings).
+</p>
+
+<h4>Q3. How does the proctoring work without sending video to the server?</h4>
+<p>
+The MediaStream from <code>getUserMedia</code> stays inside the browser. face-api.js
+processes frames directly on the <code>&lt;video&gt;</code> element, and the AudioContext
+analyses the microphone locally. Only the <i>warning count</i> and the <i>typed answers</i>
+go to the server. This keeps user privacy intact and reduces backend load.
+</p>
+
+<h4>Q4. What does <code>getUserMedia</code> actually return?</h4>
+<p>
+A <code>MediaStream</code> with a video track and an audio track. We attach it to a
+<code>&lt;video&gt;</code> element for the candidate to see themselves, and we feed the same
+stream into an <code>AnalyserNode</code> to read raw audio samples for noise detection.
+</p>
+
+<h4>Q5. Why is RMS used for voice detection instead of just averaging frequency?</h4>
+<p>
+RMS (Root-Mean-Square) on time-domain samples measures the real amplitude (loudness) of
+the audio signal. Averaging across all 128 frequency bins dilutes the speech energy with
+silent high-frequency bins, so a person talking might still produce a low average and be
+missed.
+</p>
+
+<h4>Q6. Why disable noiseSuppression / echoCancellation / autoGainControl?</h4>
+<p>
+By default the browser actively removes background voices and ambient noise from the
+mic input — that's good for video calls but bad for proctoring, because we WANT to detect
+exactly those sounds (someone whispering answers from behind, another person in the room).
+Disabling them gives us the raw, unprocessed signal.
+</p>
+
+<h4>Q7. How do you stop a candidate from switching tabs?</h4>
+<p>
+We listen to <code>document.addEventListener("visibilitychange", …)</code>. If the document
+becomes hidden (tab change, minimise, or window switch) we add a strike. Three strikes
+end the interview.
+</p>
+
+<h4>Q8. How is scoring done? Is it AI-based?</h4>
+<p>
+No, scoring is a deterministic length-based heuristic on the server. Length thresholds
+(50, 100, 200 chars) map to scores 8/12/15/18 out of 20. The final percentage is the sum
+of all answer scores divided by the maximum possible. It's simple but transparent — and
+can be upgraded later to use NLP / OpenAI for semantic similarity to the sample answer.
+</p>
+
+<h4>Q9. What if MongoDB has no questions for the chosen category?</h4>
+<p>
+The controller has an in-memory <code>QUESTION_BANK</code>. If the DB query returns
+nothing, we shuffle the bank, take the requested count, save them into the DB on the fly,
+and continue. So the feature never breaks even on a fresh database.
+</p>
+
+<h4>Q10. Why MongoDB and not SQL?</h4>
+<p>
+Interview content is naturally document-shaped — a question has nested arrays (tips,
+keyPoints) and an answer has nested feedback. MongoDB's JSON-like documents map directly
+to our React state, no joins needed for most reads, and Mongoose gives us schema validation.
+</p>
+
+<h4>Q11. How is authentication handled?</h4>
+<p>
+We use JWT cookies issued by the global auth module of the job portal. The
+<code>authenticateUser</code> middleware decodes the cookie on every protected route and
+attaches <code>req.user</code>. Axios calls in the frontend send <code>withCredentials: true</code>
+so the cookie travels with the request.
+</p>
+
+<h4>Q12. What happens if the timer hits zero?</h4>
+<p>
+The <code>Timer</code> component calls its <code>onTimeUp</code> callback, which is wired to
+<code>handleSubmit()</code>. The interview is auto-submitted with whatever answers are in
+state — partial answers count as Poor (8/20).
+</p>
+
+<h4>Q13. What are the limitations / future work?</h4>
+<ul class="tight">
+  <li>Scoring is length-based; we plan to add NLP similarity scoring against the sample answer.</li>
+  <li>face-api.js detects presence but not gaze direction — adding eye-tracking would catch "looking off-screen".</li>
+  <li>No video recording is stored — could be added with consent for review.</li>
+  <li>Voice transcription (using <code>SpeechRecognition</code>) could allow spoken answers, not just typed.</li>
+  <li>Multi-face detection (more than one person in frame) can also be added.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="summary">13. One-Line Summary You Can Memorise</h2>
+<div class="note">
+<b>Memorise this:</b><br/><br/>
+"The Mock Interview module is a React + Node + MongoDB feature where a logged-in user
+picks a category and difficulty, the server fetches matching questions (or falls back to
+a built-in bank), the user answers them under a 10-minute timer, while the browser
+runs three independent proctoring checks — face presence with face-api.js, microphone
+noise/voice with the Web Audio API, and tab-switching with the Page Visibility API. Three
+warnings end the test. On submit, the server scores each answer out of 20 by length,
+saves a session and per-question feedback, updates lifetime user progress, and the user
+sees a results page with a circular score, sample answers, and a downloadable report."
+</div>
+
+<hr/>
+<p class="small center"><b>End of document</b> — Print to PDF using <span class="kbd">Ctrl + P</span> in your browser.<br/>
+Prepared for Mock Interview module viva — Job Portal final-year project.</p>
+
+</body>
+</html>
