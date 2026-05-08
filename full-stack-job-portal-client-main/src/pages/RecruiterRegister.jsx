@@ -1,10 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 import API_BASE_URL from "../utils/api.js";
+import { useUserContext } from "../context/UserContext";
 
 const RecruiterRegister = () => {
+    const { handleFetchMe } = useUserContext();
     const navigate = useNavigate();
+    const googleBtnRef = useRef(null);
     const [form, setForm] = useState({
         companyName: "",
         username: "",
@@ -15,6 +19,65 @@ const RecruiterRegister = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
+
+    // Initialize Google Sign-In
+    useEffect(() => {
+        const initGoogle = () => {
+            if (window.google && googleBtnRef.current) {
+                window.google.accounts.id.initialize({
+                    client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+                    callback: handleGoogleResponse,
+                });
+                window.google.accounts.id.renderButton(googleBtnRef.current, {
+                    theme: "outline",
+                    size: "large",
+                    width: "380",
+                    text: "continue_with",
+                    shape: "rectangular",
+                });
+            }
+        };
+
+        if (window.google) {
+            initGoogle();
+        } else {
+            const interval = setInterval(() => {
+                if (window.google) {
+                    clearInterval(interval);
+                    initGoogle();
+                }
+            }, 100);
+            return () => clearInterval(interval);
+        }
+    }, []);
+
+    const handleGoogleResponse = async (response) => {
+        setLoading(true);
+        try {
+            const res = await axios.post(
+                `${API_BASE_URL}/api/v1/auth/google`,
+                { credential: response.credential },
+                { withCredentials: true }
+            );
+            Swal.fire({
+                icon: "success",
+                title: "Welcome!",
+                text: res?.data?.message,
+                timer: 1500,
+                showConfirmButton: false,
+            });
+            await handleFetchMe();
+            const actualRole = res?.data?.role;
+            if (actualRole === "recruiter") {
+                navigate("/dashboard/add-jobs");
+            } else {
+                navigate("/");
+            }
+        } catch (err) {
+            setError(err?.response?.data?.message || "Google sign-up failed. Please try again.");
+        }
+        setLoading(false);
+    };
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -102,7 +165,7 @@ const RecruiterRegister = () => {
             <div style={{ background: "#fff", borderRadius: "20px", padding: "2.5rem", maxWidth: "480px", width: "100%", boxShadow: "0 20px 60px rgba(0,0,0,0.2)" }}>
 
                 {/* Header */}
-                <div style={{ marginBottom: "2rem" }}>
+                <div style={{ marginBottom: "1.5rem" }}>
                     <Link to="/recruiter" style={{ textDecoration: "none", color: "#6366f1", fontSize: "0.875rem", fontWeight: 600 }}>
                         ← Back to Recruiter Portal
                     </Link>
@@ -112,6 +175,18 @@ const RecruiterRegister = () => {
                     <p style={{ color: "#64748b", fontSize: "0.9rem" }}>
                         Create your free account and start posting jobs today
                     </p>
+                </div>
+
+                {/* Google Sign-In Button */}
+                <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}>
+                    <div ref={googleBtnRef} id="google-recruiter-btn"></div>
+                </div>
+
+                {/* Divider */}
+                <div style={{ display: "flex", alignItems: "center", margin: "1rem 0" }}>
+                    <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }}></div>
+                    <span style={{ padding: "0 12px", color: "#94a3b8", fontSize: "12px", fontWeight: 600 }}>OR</span>
+                    <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }}></div>
                 </div>
 
                 {/* Error */}

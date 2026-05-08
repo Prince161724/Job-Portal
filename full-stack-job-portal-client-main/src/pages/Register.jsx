@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import styled from "styled-components";
 import Logo from "../components/Logo";
 import { Link, useNavigate } from "react-router-dom";
@@ -7,8 +7,10 @@ import API_BASE_URL from "../utils/api.js";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { useUserContext } from "../context/UserContext";
 
 const Register = () => {
+    const { handleFetchMe } = useUserContext();
     const {
         register,
         handleSubmit,
@@ -22,9 +24,70 @@ const Register = () => {
     });
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
+    const googleBtnRef = useRef(null);
+
+    // Initialize Google Sign-In
+    useEffect(() => {
+        const initGoogle = () => {
+            if (window.google && googleBtnRef.current) {
+                window.google.accounts.id.initialize({
+                    client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+                    callback: handleGoogleResponse,
+                });
+                window.google.accounts.id.renderButton(googleBtnRef.current, {
+                    theme: "outline",
+                    size: "large",
+                    width: "272",
+                    text: "signup_with",
+                    shape: "rectangular",
+                });
+            }
+        };
+
+        if (window.google) {
+            initGoogle();
+        } else {
+            const interval = setInterval(() => {
+                if (window.google) {
+                    clearInterval(interval);
+                    initGoogle();
+                }
+            }, 100);
+            return () => clearInterval(interval);
+        }
+    }, []);
+
+    const handleGoogleResponse = async (response) => {
+        setIsLoading(true);
+        try {
+            const res = await axios.post(
+                `${API_BASE_URL}/api/v1/auth/google`,
+                { credential: response.credential },
+                { withCredentials: true }
+            );
+            Swal.fire({
+                icon: "success",
+                title: "Welcome!",
+                text: res?.data?.message,
+                confirmButtonColor: "#3b82f6",
+                timer: 1500,
+                showConfirmButton: false,
+            });
+            await handleFetchMe();
+            navigate("/");
+        } catch (error) {
+            const errMsg = error?.response?.data?.message || "Google sign-up failed. Please try again.";
+            Swal.fire({
+                icon: "error",
+                title: "Sign Up Failed",
+                text: errMsg,
+                confirmButtonColor: "#3b82f6",
+            });
+        }
+        setIsLoading(false);
+    };
 
     const onSubmit = async (data) => {
-        // password: A@1abcde
         const { username, email, password, confirmPassword } = data;
 
         if (password !== confirmPassword) {
@@ -36,7 +99,6 @@ const Register = () => {
         } else {
             setIsLoading(true);
             const user = { username, email, password };
-            // posting
             try {
                 const response = await axios.post(
                     `${API_BASE_URL}/api/v1/Auth/register`,
@@ -71,7 +133,7 @@ const Register = () => {
         }, 2000);
 
         return () => {
-            clearInterval(intervalId); // Clear the interval on component unmount or when dependencies change
+            clearInterval(intervalId);
         };
     }, [isPasswordMatched.status]);
 
@@ -87,6 +149,16 @@ const Register = () => {
                         both password not matched
                     </p>
                 )}
+
+                {/* Google Sign-Up Button */}
+                <div className="google-btn-wrapper">
+                    <div ref={googleBtnRef} id="google-signup-btn"></div>
+                </div>
+
+                <div className="divider">
+                    <span>OR</span>
+                </div>
+
                 <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
                     <div className="row">
                         <label htmlFor="username">Username</label>
@@ -243,7 +315,7 @@ const Wrapper = styled.div`
         color: var(--color-primary);
     }
     form {
-        margin-top: calc(0.8rem + 0.7vw);
+        margin-top: 0;
     }
 
     .row {
@@ -303,6 +375,32 @@ const Wrapper = styled.div`
         cursor: not-allowed;
     }
 
+    .google-btn-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 15px 0;
+        span {
+            padding: 0 12px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        &::before,
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+    }
+
     @media (max-width: 458px) {
         .container {
             width: 90%;
@@ -310,6 +408,13 @@ const Wrapper = styled.div`
         }
         form {
             padding: 0 20px;
+        }
+        .google-btn-wrapper {
+            padding: 0 20px;
+        }
+        .divider {
+            margin-left: 20px;
+            margin-right: 20px;
         }
     }
     p .link {
