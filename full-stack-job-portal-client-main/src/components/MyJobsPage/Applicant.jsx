@@ -3,6 +3,7 @@ import axios from "axios";
 import React from "react";
 import styled from "styled-components";
 import LoadingComTwo from "../shared/LoadingComTwo";
+import API_BASE_URL from "../../utils/api.js";
 
 const Applicant = () => {
     const {
@@ -14,7 +15,7 @@ const Applicant = () => {
         queryKey: ["my-jobs"],
         queryFn: async () => {
             const response = await axios.get(
-                `http://localhost:3000/api/v1/application/applicant-jobs`,
+                `${API_BASE_URL}/api/v1/application/applicant-jobs`,
                 { withCredentials: true }
             );
             return response?.data?.result;

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { useParams } from "react-router-dom";
+import API_BASE_URL from "../utils/api.js";
 
 import { useQuery } from "@tanstack/react-query";
 import { getSingleHandler } from "../utils/FetchHandlers";
@@ -36,7 +37,7 @@ const Job = () => {
         queryKey: ["job"],
         queryFn: () =>
             getSingleHandler(
-                `http://localhost:3000/api/v1/jobs/${id}`
+                `${API_BASE_URL}/api/v1/jobs/${id}`
             ),
     });
 
@@ -74,7 +75,7 @@ const Job = () => {
                 jobId: job?._id,
                 resume: user.resume
             };
-            const response = await axios.post("http://localhost:3000/api/v1/application", payload, { withCredentials: true });
+            const response = await axios.post(`${API_BASE_URL}/api/v1/application`, payload, { withCredentials: true });
             Swal.fire("Success!", "Application sent to the employer successfully.", "success");
         } catch (err) {
             // e.g "Already Applied"

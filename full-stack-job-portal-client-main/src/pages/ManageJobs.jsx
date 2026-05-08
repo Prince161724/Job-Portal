@@ -3,6 +3,7 @@ import { CiSquarePlus } from "react-icons/ci";
 import styled from "styled-components";
 import { useJobContext } from "../context/JobContext";
 import LoadingComTwo from "../components/shared/LoadingComTwo";
+import API_BASE_URL from "../utils/api.js";
 
 import { FaRegEdit } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
@@ -25,7 +26,7 @@ const ManageJobs = () => {
         queryKey: ["my-jobs"],
         queryFn: () =>
             getAllHandler(
-                `http://localhost:3000/api/v1/jobs/my-jobs`
+                `${API_BASE_URL}/api/v1/jobs/my-jobs`
             ),
     });
 
@@ -48,14 +49,14 @@ const ManageJobs = () => {
     const deleteJobHandler = async (id) => {
         try {
             const response = await axios.delete(
-                `http://localhost:3000/api/v1/jobs/${id}`,
+                `${API_BASE_URL}/api/v1/jobs/${id}`,
                 { withCredentials: true }
             );
 
             // const updateJobs = jobs?.result?.filter((job) => job._id !== id);
             // setJobs(updateJobs);
             // handleJobFetch(
-            //     `http://localhost:3000/api/v1/jobs?page=1`
+            //     `${API_BASE_URL}/api/v1/jobs?page=1`
             // );
             refetch();
             Swal.fire({

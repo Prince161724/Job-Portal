@@ -3,8 +3,12 @@
 import styled from "styled-components";
 import Logo from "../Logo";
 import { NavLink } from "react-router-dom";
+import { useUserContext } from "../../context/UserContext";
 
 const Navbar = ({ navbarRef }) => {
+    const { user } = useUserContext();
+    const isLoggedIn = user && user.status !== false && user._id;
+
     return (
         <Wrapper ref={navbarRef}>
             <div className="container">
@@ -19,9 +23,11 @@ const Navbar = ({ navbarRef }) => {
                     <NavLink className="nav-item hidden sm:block" to="/dashboard">
                         Dashboard
                     </NavLink>
-                    <NavLink className="nav-item" to="/login">
-                        <span className="bg-[#247BF7] text-white px-6 py-2 rounded"> Login</span>
-                    </NavLink>
+                    {!isLoggedIn && (
+                        <NavLink className="nav-item" to="/login">
+                            <span className="bg-[#247BF7] text-white px-6 py-2 rounded"> Login</span>
+                        </NavLink>
+                    )}
                 </div>
             </div>
         </Wrapper>

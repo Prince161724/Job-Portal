@@ -7,10 +7,14 @@ app.use(cookieParser(process.env.COOKIE_SECRET));
 
 // Middlewares
 app.use(express.json());
+const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(",")
+    : ["http://localhost:5173"];
+
 app.use(
     cors({
-        origin: ["https://mern-job-portal-seven.vercel.app","http://localhost:5173"],
-        methods: ["GET,POST,DELETE,PUT,PATCH"],
+        origin: allowedOrigins,
+        methods: ["GET","POST","DELETE","PUT","PATCH"],
         credentials: true,
     })
 );

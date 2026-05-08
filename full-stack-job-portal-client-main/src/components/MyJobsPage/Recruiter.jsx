@@ -2,6 +2,7 @@ import axios from "axios";
 import React from "react";
 import styled from "styled-components";
 import LoadingComTwo from "../shared/LoadingComTwo";
+import API_BASE_URL from "../../utils/api.js";
 
 import { useQuery, useMutation, QueryClient } from "@tanstack/react-query";
 import { updateHandler } from "../../utils/FetchHandlers";
@@ -19,7 +20,7 @@ const Recruiter = () => {
         queryKey: ["rec-jobs"],
         queryFn: async () => {
             const response = await axios.get(
-                `http://localhost:3000/api/v1/application/recruiter-jobs`,
+                `${API_BASE_URL}/api/v1/application/recruiter-jobs`,
                 {
                     withCredentials: true,
                 }
@@ -52,7 +53,7 @@ const Recruiter = () => {
         const newStatus = { recruiterId, status: "accepted" };
         updateJobStatusMutation.mutate({
             body: newStatus,
-            url: `http://localhost:3000/api/v1/application/${id}`,
+            url: `${API_BASE_URL}/api/v1/application/${id}`,
         });
     };
 
@@ -60,7 +61,7 @@ const Recruiter = () => {
         const newStatus = { recruiterId, status: "rejected" };
         updateJobStatusMutation.mutate({
             body: newStatus,
-            url: `http://localhost:3000/api/v1/application/${id}`,
+            url: `${API_BASE_URL}/api/v1/application/${id}`,
         });
     };
 

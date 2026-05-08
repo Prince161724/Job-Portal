@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
+import API_BASE_URL from "../../utils/api.js";
 
 import { TfiLocationPin } from "react-icons/tfi";
 import { BsFillBriefcaseFill } from "react-icons/bs";
@@ -33,7 +34,7 @@ const JobCard = ({ job }) => {
         };
         try {
             const response = await postHandler({
-                url: "http://localhost:3000/api/v1/application/apply",
+                url: `${API_BASE_URL}/api/v1/application/apply`,
                 body: appliedJob,
             });
             Swal.fire({

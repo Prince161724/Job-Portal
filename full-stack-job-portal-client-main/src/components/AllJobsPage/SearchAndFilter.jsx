@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { Job_Status, Job_Type, Job_Sort_By } from "../../utils/JobData";
+import API_BASE_URL from "../../utils/api.js";
 
 import { CiFilter } from "react-icons/ci";
 import { CiSearch } from "react-icons/ci";
@@ -16,7 +17,7 @@ const SearchAndFilter = () => {
 
     useEffect(() => {
         const baseUrl =
-            "http://localhost:3000/api/v1/jobs?page=1&limit=5";
+            `${API_BASE_URL}/api/v1/jobs?page=1&limit=5`;
         let url = baseUrl;
         const queryParams = {};
 

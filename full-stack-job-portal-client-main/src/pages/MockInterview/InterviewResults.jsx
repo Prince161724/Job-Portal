@@ -4,6 +4,7 @@ import axios from "axios";
 import ScoreDisplay from "../../components/MockInterview/ScoreDisplay";
 import FeedbackCard from "../../components/MockInterview/FeedbackCard";
 import { FiArrowLeft, FiDownload } from "react-icons/fi";
+import API_BASE_URL from "../../utils/api.js";
 
 export default function InterviewResults() {
     const { sessionId } = useParams();
@@ -20,7 +21,7 @@ export default function InterviewResults() {
         try {
             setLoading(true);
             const response = await axios.get(
-                `http://localhost:3000/api/v1/interviews/${sessionId}/results`,
+                `${API_BASE_URL}/api/v1/interviews/${sessionId}/results`,
                 { withCredentials: true }
             );
             if (response.data.status) {

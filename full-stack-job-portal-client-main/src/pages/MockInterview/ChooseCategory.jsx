@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FiArrowLeft } from "react-icons/fi";
+import API_BASE_URL from "../../utils/api.js";
 
 export default function ChooseCategory() {
     const { category } = useParams();
@@ -17,7 +18,7 @@ export default function ChooseCategory() {
             setError(null);
 
             const response = await axios.post(
-                "http://localhost:3000/api/v1/interviews/start",
+                `${API_BASE_URL}/api/v1/interviews/start`,
                 {
                     category,
                     jobRole: category,

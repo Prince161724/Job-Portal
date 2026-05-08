@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { CiSquarePlus } from "react-icons/ci";
+import API_BASE_URL from "../utils/api.js";
 
 import { Job_Status, Job_Type } from "../utils/JobData";
 
@@ -55,7 +56,7 @@ const AddJob = () => {
         // posting;
         try {
             const response = await axios.post(
-                "http://localhost:3000/api/v1/jobs",
+                `${API_BASE_URL}/api/v1/jobs`,
                 newJob,
                 {
                     withCredentials: true,

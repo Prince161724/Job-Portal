@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { getAllHandler } from "../utils/FetchHandlers";
+import API_BASE_URL from "../utils/api.js";
 
 const jobContext = React.createContext();
 
@@ -25,7 +26,7 @@ const JobContext = ({ children }) => {
 
     useEffect(() => {
         handleJobFetch(
-            `http://localhost:3000/api/v1/jobs?page=1`
+            `${API_BASE_URL}/api/v1/jobs?page=1`
         );
     }, []);
     const passing = {

@@ -7,6 +7,7 @@ import AnswerInput from "../../components/MockInterview/AnswerInput";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Swal from "sweetalert2";
 import * as faceapi from "face-api.js";
+import API_BASE_URL from "../../utils/api.js";
 
 export default function PracticeInterview() {
     const { sessionId } = useParams();
@@ -194,7 +195,7 @@ export default function PracticeInterview() {
         try {
             setLoading(true);
             const response = await axios.get(
-                `http://localhost:3000/api/v1/interviews/${sessionId}/questions`,
+                `${API_BASE_URL}/api/v1/interviews/${sessionId}/questions`,
                 { withCredentials: true }
             );
             if (response.data.status) {
@@ -243,7 +244,7 @@ export default function PracticeInterview() {
             }));
 
             const response = await axios.post(
-                "http://localhost:3000/api/v1/interviews/submit",
+                `${API_BASE_URL}/api/v1/interviews/submit`,
                 {
                     sessionId,
                     answers: submissionAnswers

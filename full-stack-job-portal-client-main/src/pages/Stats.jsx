@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import API_BASE_URL from "../utils/api.js";
 
 import { getAllHandler } from "../utils/FetchHandlers";
 
@@ -32,7 +33,7 @@ const Stats = () => {
         queryKey: ["stats"],
         queryFn: () =>
             getAllHandler(
-                `http://localhost:3000/api/v1/admin/stats`
+                `${API_BASE_URL}/api/v1/admin/stats`
             ),
     });
 

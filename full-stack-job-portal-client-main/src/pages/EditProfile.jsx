@@ -2,6 +2,7 @@ import React from "react";
 import { CiSquarePlus } from "react-icons/ci";
 import styled from "styled-components";
 import LoadingComTwo from "../components/shared/LoadingComTwo";
+import API_BASE_URL from "../utils/api.js";
 
 import { getSingleHandler } from "../utils/FetchHandlers";
 import { useQuery, useMutation, QueryClient } from "@tanstack/react-query";
@@ -30,7 +31,7 @@ const EditProfile = () => {
     //     queryKey: ["profile"],
     //     queryFn: async () => {
     //         const response = await axios.get(
-    //             `http://localhost:3000/api/v1/users/${id}`
+    //             `${API_BASE_URL}/api/v1/users/${id}`
     //         );
     //         return response.data;
     //     },
@@ -64,7 +65,7 @@ const EditProfile = () => {
                 const formData = new FormData();
                 formData.append("resume", resumeFile);
                 const uploadRes = await axios.post(
-                    "http://localhost:3000/api/v1/users/upload-resume",
+                    `${API_BASE_URL}/api/v1/users/upload-resume`,
                     formData,
                     { withCredentials: true }
                 );
@@ -74,7 +75,7 @@ const EditProfile = () => {
             }
 
             const response = await axios.patch(
-                `http://localhost:3000/api/v1/users`,
+                `${API_BASE_URL}/api/v1/users`,
                 updateUser,
                 {
                     withCredentials: true,

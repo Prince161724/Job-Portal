@@ -3,6 +3,7 @@ import axios from "axios";
 import CategoryCard from "../../components/MockInterview/CategoryCard";
 import { FiArrowRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../../utils/api.js";
 
 export default function InterviewDashboard() {
     const [categories, setCategories] = useState([{
@@ -56,7 +57,7 @@ export default function InterviewDashboard() {
     const fetchCategories = async () => {
         try {
             setLoading(true);
-            const response = await axios.get("http://localhost:3000/api/v1/interviews/categories");
+            const response = await axios.get(`${API_BASE_URL}/api/v1/interviews/categories`);
             if (response.data.status) {
                 setCategories(response.data.result);
             }

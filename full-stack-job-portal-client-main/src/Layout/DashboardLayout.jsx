@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from "react";
 import Wrapper from "../assets/css/wrappers/Dashboard";
 import { Outlet } from "react-router-dom";
+import API_BASE_URL from "../utils/api.js";
 
 import { SmallSidebar, LargeSidebar, DashboardNavbar } from "../components";
 import Swal from "sweetalert2";
@@ -16,7 +17,7 @@ const DashboardLayout = () => {
     const handleLogout = async () => {
         try {
             const response = await axios.post(
-                "http://localhost:3000/api/v1/auth/logout",
+                `${API_BASE_URL}/api/v1/auth/logout`,
                 { withCredentials: true }
             );
             Swal.fire({

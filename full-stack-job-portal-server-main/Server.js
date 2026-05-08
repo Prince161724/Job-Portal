@@ -11,6 +11,15 @@ const port = process.env.PORT || 3000;
 app.get("/", (req, res) => {
     res.send("Job Hunter Server is running!");
 });
+
+// Health check route for cron jobs (keeps Render free tier alive)
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        status: "ok",
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString()
+    });
+});
 // 404 Error handler
 app.use("*", (req, res) => {
     res.status(404).json({ message: "Not Found" });

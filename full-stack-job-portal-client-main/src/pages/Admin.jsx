@@ -3,13 +3,14 @@ import React from "react";
 import styled from "styled-components";
 import { getAllHandler } from "../utils/FetchHandlers";
 import LoadingComTwo from "../components/shared/LoadingComTwo";
+import API_BASE_URL from "../utils/api.js";
 
 const Admin = () => {
     const { isPending, isError, data, error } = useQuery({
         queryKey: ["admin_info"],
         queryFn: () =>
             getAllHandler(
-                `http://localhost:3000/api/v1/admin/info`
+                `${API_BASE_URL}/api/v1/admin/info`
             ),
     });
 
