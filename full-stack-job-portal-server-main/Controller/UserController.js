@@ -3,6 +3,71 @@ const createError = require("http-errors");
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const JWTGenerator = require("../Utils/JWTGenerator");
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+exports.googleLogin = async (req, res, next) => {
+    try {
+        const { credential } = req.body;
+        if (!credential) {
+            return next(createError(400, "Google token is required"));
+        }
+
+        // Verify the Google ID token
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+        const payload = ticket.getPayload();
+        const { sub: googleId, email, name, picture } = payload;
+
+        // Check if user already exists (by googleId or email)
+        let user = await UserModel.findOne({
+            $or: [{ googleId }, { email }],
+        });
+
+        if (user) {
+            // Link googleId if user registered with email/password before
+            if (!user.googleId) {
+                user.googleId = googleId;
+                if (picture && !user.profilePicture) user.profilePicture = picture;
+                await user.save();
+            }
+        } else {
+            // Create a new user
+            user = new UserModel({
+                username: name,
+                email,
+                googleId,
+                profilePicture: picture,
+                role: "user",
+            });
+            await user.save();
+        }
+
+        // Issue JWT (same as regular login)
+        const tokenObj = { ID: user._id, role: user.role };
+        const TOKEN = JWTGenerator(tokenObj);
+        const one_day = 1000 * 60 * 60 * 24;
+
+        res.cookie(process.env.COOKIE_NAME, TOKEN, {
+            expires: new Date(Date.now() + one_day),
+            httpOnly: true,
+            signed: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
+        });
+
+        res.status(200).json({
+            status: true,
+            message: "Google Login Successful",
+            role: user.role,
+        });
+    } catch (error) {
+        next(createError(500, `Google login failed: ${error.message}`));
+    }
+};
 
 exports.getAllUser = async (req, res, next) => {
     try {

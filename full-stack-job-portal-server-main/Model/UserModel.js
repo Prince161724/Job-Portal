@@ -6,6 +6,8 @@ const UserSchema = new mongoose.Schema(
         username: String,
         email: String,
         password: String,
+        googleId: String,
+        profilePicture: String,
         companyName: {
             type: String,
         },
@@ -30,7 +32,7 @@ const UserSchema = new mongoose.Schema(
 // Hashing Password
 UserSchema.pre("save", async function (next) {
     // Only hash the password if it's been modified (or is new)
-    if (!this.isModified("password")) return next();
+    if (!this.isModified("password") || !this.password) return next();
     try {
         const hashedPassword = await bcrypt.hash(this.password, 10);
         this.password = hashedPassword;

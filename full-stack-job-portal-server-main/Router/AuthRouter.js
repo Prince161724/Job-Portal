@@ -33,6 +33,9 @@ AuthRouter.post(
     UserController.loginUser
 );
 
+// Google OAuth login
+AuthRouter.post("/google", UserController.googleLogin);
+
 // Recruiter self-registration (auto-sets role to recruiter)
 AuthRouter.post(
     "/recruiter-register",

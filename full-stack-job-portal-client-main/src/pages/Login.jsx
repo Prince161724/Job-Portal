@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styled from "styled-components";
 import Logo from "../components/Logo";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -21,15 +21,84 @@ const Login = () => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [loginRole, setLoginRole] = useState("user"); // "user" or "recruiter"
+    const googleBtnRef = useRef(null);
 
     let navigate = useNavigate();
     let location = useLocation();
     let from = location.state?.from?.pathname || "/"; // to navigate right location after login
 
+    // Initialize Google Sign-In button
+    useEffect(() => {
+        const initGoogle = () => {
+            if (window.google && googleBtnRef.current) {
+                window.google.accounts.id.initialize({
+                    client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+                    callback: handleGoogleResponse,
+                });
+                window.google.accounts.id.renderButton(googleBtnRef.current, {
+                    theme: "outline",
+                    size: "large",
+                    width: "100%",
+                    text: "signin_with",
+                    shape: "rectangular",
+                });
+            }
+        };
+
+        // Google script might load after component mounts
+        if (window.google) {
+            initGoogle();
+        } else {
+            const interval = setInterval(() => {
+                if (window.google) {
+                    clearInterval(interval);
+                    initGoogle();
+                }
+            }, 100);
+            return () => clearInterval(interval);
+        }
+    }, []);
+
+    const handleGoogleResponse = async (response) => {
+        setIsLoading(true);
+        try {
+            const res = await axios.post(
+                `${API_BASE_URL}/api/v1/auth/google`,
+                { credential: response.credential },
+                { withCredentials: true }
+            );
+            Swal.fire({
+                icon: "success",
+                title: "Welcome!",
+                text: res?.data?.message,
+                confirmButtonColor: "#3b82f6",
+                timer: 1500,
+                showConfirmButton: false,
+            });
+            await handleFetchMe();
+
+            const actualRole = res?.data?.role;
+            if (actualRole === "recruiter") {
+                navigate("/dashboard/add-jobs");
+            } else if (actualRole === "admin") {
+                navigate("/dashboard");
+            } else {
+                navigate("/");
+            }
+        } catch (error) {
+            const errMsg = error?.response?.data?.message || error?.response?.data || "Google login failed. Please try again.";
+            Swal.fire({
+                icon: "error",
+                title: "Login Failed",
+                text: errMsg,
+                confirmButtonColor: "#3b82f6",
+            });
+        }
+        setIsLoading(false);
+    };
+
     const onSubmit = async (data) => {
         setIsLoading(true);
-        // password: A@1abcde
-
         // posting
         try {
             const response = await axios.post(
@@ -154,6 +223,17 @@ const Login = () => {
                         </button>
                     </div>
                 </form>
+
+                {/* Google Sign-In Divider */}
+                <div className="divider">
+                    <span>OR</span>
+                </div>
+
+                {/* Google Sign-In Button */}
+                <div className="google-btn-wrapper">
+                    <div ref={googleBtnRef} id="google-signin-btn"></div>
+                </div>
+
                 <div className="">
                     <p className="text-center text-[11px] font-semibold opacity-9 mt-4">
                         Don't have an account? 
@@ -285,12 +365,45 @@ const Wrapper = styled.div`
         cursor: not-allowed;
     }
 
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 20px 0 15px;
+        span {
+            padding: 0 12px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        &::before,
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+    }
+
+    .google-btn-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 5px;
+    }
+
     @media (max-width: 458px) {
         .container {
             width: 90%;
             padding: 30px 0;
         }
         form {
+            padding: 0 20px;
+        }
+        .divider {
+            margin-left: 20px;
+            margin-right: 20px;
+        }
+        .google-btn-wrapper {
             padding: 0 20px;
         }
     }
