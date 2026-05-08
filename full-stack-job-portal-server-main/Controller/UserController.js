@@ -129,7 +129,10 @@ exports.uploadResume = async (req, res, next) => {
         if (!req.file) {
             return next(createError(400, "No file uploaded"));
         }
-        const fileUrl = `http://localhost:3000/public/uploads/resumes/${req.file.filename}`;
+        // Build URL dynamically so it works on both localhost and production
+        const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+        const host = req.get("host");
+        const fileUrl = `${protocol}://${host}/public/uploads/resumes/${req.file.filename}`;
         
         res.status(200).json({
             status: true,

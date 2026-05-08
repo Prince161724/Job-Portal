@@ -1,6 +1,15 @@
 const mongoose = require("mongoose");
 const dotenv = require("dotenv").config();
+const fs = require("fs");
+const path = require("path");
 const app = require("./App");
+
+// Ensure upload directories exist (Render wipes filesystem on redeploy)
+const uploadDir = path.join(__dirname, "public", "uploads", "resumes");
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log("📁 Created upload directory:", uploadDir);
+}
 
 // DB Connection
 const DBConnectionHandler = require("./Utils/DBconnect");
